@@ -11,13 +11,15 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  // PRUEBA 1: Creación
+  it('debería crear la aplicación', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
 
-  it('should render navegador, router-outlet and footer', () => {
+  // PRUEBA 2: Estructura de la página
+  it('debería mostrar el navegador, el router-outlet y el footer', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;

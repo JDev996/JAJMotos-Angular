@@ -12,6 +12,7 @@ describe('CarritoService', () => {
     carrito = TestBed.inject(CarritoService);
   });
 
+  // PRUEBA 1: Agregar y sumar
   it('agrega productos y suma el total', () => {
     carrito.agregar(casco);
     carrito.agregar(llanta);
@@ -21,6 +22,7 @@ describe('CarritoService', () => {
     expect(carrito.items().length).toBe(2);
   });
 
+  // PRUEBA 2: Cambiar cantidades
   it('incrementa, decrementa y elimina al llegar a cero', () => {
     carrito.agregar(casco);
     carrito.incrementar('a1');
@@ -30,12 +32,14 @@ describe('CarritoService', () => {
     expect(carrito.items().length).toBe(0);
   });
 
+  // PRUEBA 3: Cantidad máxima
   it('no pasa de la cantidad máxima', () => {
     carrito.agregar(casco);
     carrito.cambiarCantidad('a1', 50);
     expect(carrito.items()[0].cantidad).toBe(carrito.cantidadMaxima);
   });
 
+  // PRUEBA 4: Guardar en localStorage
   it('guarda el carrito en localStorage', () => {
     carrito.agregar(casco);
     const guardado = JSON.parse(localStorage.getItem('jajmotos:carrito') ?? '[]');

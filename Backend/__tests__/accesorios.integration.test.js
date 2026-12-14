@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import request from 'supertest';
 
-// 1. Simulamos el modelo de Mongoose (soporta "new modelAccesorios()" y métodos estáticos)
+// 1. Mock del modelo
 const mockSave = jest.fn();
 const mockModelAccesorios = jest.fn().mockImplementation((datos) => ({
     ...datos,
@@ -16,7 +16,7 @@ jest.unstable_mockModule('../src/models/modelAccesorios.js', () => ({
     default: mockModelAccesorios,
 }));
 
-// 2. Simulamos Multer: sirve como middleware de ruta (PUT) y como función con callback (POST)
+// 2. Mock de Multer
 const mockUpload = jest.fn((req, res, next) => {
     req.body = req.body || {};
     req.file = { filename: 'imagen_prueba.jpg' };
@@ -29,7 +29,7 @@ jest.unstable_mockModule('../src/middleware/upload.js', () => ({
     uploadProductImage: mockUpload,
 }));
 
-// 3. Importamos dinámicamente el modelo, el servidor y el generador de tokens REAL
+// 3. Importaciones dinámicas
 const { default: modelAccesorios } = await import('../src/models/modelAccesorios.js');
 const { default: servidor } = await import('../src/server.js');
 const { generarToken } = await import('../src/token/generate.js');
@@ -38,7 +38,7 @@ describe('PRUEBA DE INTEGRACION: Rutas /accesorios (estilo Postman)', () => {
     let tokenAdmin;
     let tokenCliente;
 
-    // Creamos tokens reales antes de todas las pruebas (las rutas piden autenticación)
+    // Tokens de prueba
     beforeAll(async () => {
         tokenAdmin = await generarToken({ id: 'u1', rol: 'admin' });
         tokenCliente = await generarToken({ id: 'u2', rol: 'cliente' });

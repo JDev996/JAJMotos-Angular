@@ -17,10 +17,12 @@ describe('ProductosService', () => {
 
   afterEach(() => httpMock.verify());
 
+  // PRUEBA 1: Creación
   it('debería crearse el servicio', () => {
     expect(service).toBeTruthy();
   });
 
+  // PRUEBA 2: Listar productos (GET)
   it('debería obtener todos los productos y extraer resp.data (GET)', () => {
     const mockRespuestaApi = {
       result: 'fine',
@@ -43,6 +45,7 @@ describe('ProductosService', () => {
     expect(resultado).toEqual(mockRespuestaApi.data);
   });
 
+  // PRUEBA 3: Eliminar (DELETE)
   it('debería eliminar un producto por ID (DELETE)', () => {
     const mockRespuesta = { result: 'fine', message: 'Producto eliminado', data: null };
     let resultado: any;
@@ -57,6 +60,7 @@ describe('ProductosService', () => {
     expect(resultado).toEqual(mockRespuesta);
   });
 
+  // PRUEBA 4: Crear (POST)
   it('debería crear un producto enviando FormData (POST)', () => {
     const formData = new FormData();
     formData.append('modelo', 'Honda CB 190R');
@@ -70,6 +74,7 @@ describe('ProductosService', () => {
     req.flush({ result: 'fine', message: 'Producto creado' });
   });
 
+  // PRUEBA 5: Actualizar (PUT)
   it('debería actualizar un producto por ID enviando FormData (PUT)', () => {
     const formData = new FormData();
     formData.append('precio', '12900000');

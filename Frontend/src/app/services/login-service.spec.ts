@@ -18,10 +18,12 @@ describe('LoginService', () => {
 
   afterEach(() => httpMock.verify());
 
+  // PRUEBA 1: Creación
   it('debería crearse el servicio', () => {
     expect(service).toBeTruthy();
   });
 
+  // PRUEBA 2: Iniciar sesión (POST)
   it('debería enviar las credenciales por POST y devolver el token', () => {
     const mockCredenciales: Credential = { correo: 'profe@jajmotos.com', password: 'Clave123*' };
     const mockRespuesta: LoginResponse = { resultado: 'bien', datos: 'token-de-prueba' };

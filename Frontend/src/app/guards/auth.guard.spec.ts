@@ -27,10 +27,12 @@ describe('authGuard', () => {
     localStorage.clear();
   });
 
-  it('should be created', () => {
+  // PRUEBA 1: Creación
+  it('debería crearse el guard', () => {
     expect(executeGuard).toBeTruthy();
   });
 
+  // PRUEBA 2: Acceso con token
   it('debería permitir el acceso si existe un token válido', () => {
     localStorage.setItem('token', crearToken({ rol: 'user' }));
 
@@ -40,12 +42,14 @@ describe('authGuard', () => {
     expect(routerMock.createUrlTree).not.toHaveBeenCalled();
   });
 
+  // PRUEBA 3: Sin token
   it('debería bloquear el acceso y redirigir al login si no hay token', () => {
     executeGuard({ data: {} } as any, {} as any);
 
     expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login']);
   });
 
+  // PRUEBA 4: Usuario en ruta de administrador
   it('debería bloquear a un usuario normal en una ruta de administrador', () => {
     localStorage.setItem('token', crearToken({ rol: 'user' }));
 

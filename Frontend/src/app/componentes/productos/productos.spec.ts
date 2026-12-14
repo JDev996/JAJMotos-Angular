@@ -69,10 +69,12 @@ describe('Productos', () => {
     vi.clearAllMocks();
   });
 
+  // PRUEBA 1: Creación
   it('debería crearse el componente', () => {
     expect(component).toBeTruthy();
   });
 
+  // PRUEBA 2: Categorías y tarjetas
   it('debería separar los productos en categorías y mostrarlos en el HTML', () => {
     fixture.detectChanges();
 
@@ -90,6 +92,7 @@ describe('Productos', () => {
     expect(html.textContent).toContain('Casco LS2');
   });
 
+  // PRUEBA 3: Agregar al carrito
   it('debería agregar un producto al carrito al hacer clic en el botón', () => {
     fixture.detectChanges();
     const html = fixture.nativeElement as HTMLElement;
