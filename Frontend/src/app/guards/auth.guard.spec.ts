@@ -57,4 +57,53 @@ describe('authGuard', () => {
 
     expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/productos']);
   });
+
+  // PRUEBA 5: Token vencido
+  it('debería borrar un token vencido y redirigir al login', () => {
+    const vencido = Math.floor(Date.now() / 1000) - 60;
+    localStorage.setItem('token', crearToken({ rol: 'user', exp: vencido }));
+
+    executeGuard({ data: {} } as any, {} as any);
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login']);
+  });
+
+  // PRUEBA 6: Token dañado
+  it('debería borrar un token dañado y redirigir al login', () => {
+    localStorage.setItem('token', 'token-dañado');
+
+    executeGuard({ data: {} } as any, {} as any);
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login']);
+  });
+
+  // PRUEBA 7: Administrador en ruta de usuario
+  it('debería mandar al administrador a su panel si entra a una ruta de usuario', () => {
+    localStorage.setItem('token', crearToken({ rol: 'admin' }));
+
+    executeGuard({ data: { role: 'user' } } as any, {} as any);
+
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/admin']);
+  });
+
+  // PRUEBA 8: Rol desconocido en ruta de usuario
+  it('debería mandar al login a un rol desconocido en una ruta de usuario', () => {
+    localStorage.setItem('token', crearToken({ role: 'invitado' }));
+
+    executeGuard({ data: { role: 'user' } } as any, {} as any);
+
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login']);
+  });
+
+  // PRUEBA 9: Usuario en ruta de usuario
+  it('debería permitir a un usuario entrar a una ruta de usuario', () => {
+    localStorage.setItem('token', crearToken({ rol: 'usuario' }));
+
+    const resultado = executeGuard({ data: { role: 'user' } } as any, {} as any);
+
+    expect(resultado).toBe(true);
+    expect(routerMock.createUrlTree).not.toHaveBeenCalled();
+  });
 });

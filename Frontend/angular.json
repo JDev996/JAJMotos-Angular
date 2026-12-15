@@ -71,7 +71,20 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": [
+              "src/app/app.ts",
+              "src/app/app.html",
+              "src/app/services/productos-service.ts",
+              "src/app/services/login-service.ts",
+              "src/app/services/registro-service.ts",
+              "src/app/services/carrito-service.ts",
+              "src/app/guards/auth.guard.ts",
+              "src/app/componentes/productos/productos.ts",
+              "src/app/componentes/productos/productos.html"
+            ]
+          }
         }
       }
     }
