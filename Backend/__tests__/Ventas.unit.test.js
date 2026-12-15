@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
-// 1. Simulamos el modelo de Mongoose (soporta "new modelVentas()" y los métodos estáticos)
+// 1. Mock del modelo
 const mockSave = jest.fn();
 const mockModelVentas = jest.fn().mockImplementation((datos) => ({
     ...datos,
@@ -15,7 +15,7 @@ jest.unstable_mockModule('../src/models/modelVentas.js', () => ({
     default: mockModelVentas,
 }));
 
-// 2. Importamos dinámicamente (después del mock)
+// 2. Importaciones dinámicas
 const { default: modelVentas } = await import('../src/models/modelVentas.js');
 const { default: controllerVentas } = await import('../src/controllers/controllerVentas.js');
 

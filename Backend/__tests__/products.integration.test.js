@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import request from 'supertest';
 
-// 1. Simulamos el modelo de Mongoose (modelProducto)
+// 1. Mock del modelo
 const mockModelProducto = {
     create: jest.fn(),
     find: jest.fn(),
@@ -14,7 +14,7 @@ jest.unstable_mockModule('../src/models/modelProducto.js', () => ({
     default: mockModelProducto,
 }));
 
-// 2. Simulamos Multer: en vez de guardar archivos, ponemos un req.file falso
+// 2. Mock de Multer
 const mockUpload = jest.fn((req, res, next) => {
     req.body = req.body || {};
     req.file = { filename: 'imagen_prueba.jpg' };
@@ -27,7 +27,7 @@ jest.unstable_mockModule('../src/middleware/upload.js', () => ({
     uploadProductImage: mockUpload,
 }));
 
-// 3. Importamos dinámicamente el modelo simulado y el servidor Express (sin listen ni Mongo)
+// 3. Importaciones dinámicas
 const { default: modelProducto } = await import('../src/models/modelProducto.js');
 const { default: servidor } = await import('../src/server.js');
 

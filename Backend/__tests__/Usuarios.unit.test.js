@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
-// 1. Simulamos Multer: uploadImage ejecuta el callback sin exigir un archivo real
+// 1. Mock de Multer
 jest.unstable_mockModule('../src/middleware/upload.js', () => ({
     uploadSingleImage: jest.fn(),
     uploadImage: jest.fn((req, res, callback) => callback(null)),
     uploadProductImage: jest.fn(),
 }));
 
-// 2. Documento falso de Mongoose: tiene save() y toObject() como un usuario real
+// 2. Documento falso
 const crearDoc = (datos) => {
     const doc = { ...datos };
     doc.save = jest.fn(async () => doc);
@@ -18,7 +18,7 @@ const crearDoc = (datos) => {
     return doc;
 };
 
-// 3. Simulamos el modelo (soporta "new modelUsuario()" y los métodos estáticos)
+// 3. Mock del modelo
 const mockModelUsuario = jest.fn().mockImplementation((datos) => crearDoc(datos));
 mockModelUsuario.find = jest.fn();
 mockModelUsuario.findOne = jest.fn();
@@ -29,13 +29,13 @@ jest.unstable_mockModule('../src/models/modelUsuario.js', () => ({
     default: mockModelUsuario,
 }));
 
-// 4. Simulamos nodemailer para no enviar correos de verdad
+// 4. Mock de nodemailer
 const mockSendMail = jest.fn();
 jest.unstable_mockModule('nodemailer', () => ({
     default: { createTransport: jest.fn(() => ({ sendMail: mockSendMail })) },
 }));
 
-// 5. Simulamos fs (versión normal y fs.promises) para no borrar archivos reales
+// 5. Mock de fs
 const mockExistsSync = jest.fn();
 const mockUnlinkSync = jest.fn();
 const mockPromisesUnlink = jest.fn();
@@ -46,12 +46,12 @@ const fsFalso = {
 };
 jest.unstable_mockModule('fs', () => ({ default: fsFalso, ...fsFalso }));
 
-// 6. Importamos dinámicamente todo (después de los mocks)
+// 6. Importaciones dinámicas
 const { uploadImage } = await import('../src/middleware/upload.js');
 const { default: modelUsuario } = await import('../src/models/modelUsuario.js');
 const { default: controllerUsuario, forgotPassword } = await import('../src/controllers/controllerUsuario.js');
 
-// Respuesta falsa con status encadenable: res.status(400).json(...)
+// Respuesta falsa
 const crearRes = () => {
     const res = {};
     res.status = jest.fn().mockReturnValue(res);
@@ -59,7 +59,7 @@ const crearRes = () => {
     return res;
 };
 
-// El controlador hace console.error en los catch: lo silenciamos para que la consola quede limpia
+// Silenciar console.error
 jest.spyOn(console, 'error').mockImplementation(() => {});
 
 describe('PRUEBA UNITARIA: controllerUsuario (JAJ Motos)', () => {
@@ -95,7 +95,7 @@ describe('PRUEBA UNITARIA: controllerUsuario (JAJ Motos)', () => {
             await forgotPassword({ body: { correo: 'juan@mail.com' } }, res);
             // ASSERT
             expect(usuario.password).not.toBe('vieja');
-            expect(usuario.password).toMatch(/^\$2[aby]\$10\$/); // hash de bcrypt
+            expect(usuario.password).toMatch(/^\$2[aby]\$10\$/);
             expect(usuario.save).toHaveBeenCalledTimes(1);
             expect(mockSendMail.mock.calls[0][0].to).toBe('juan@mail.com');
             expect(res.json).toHaveBeenCalledWith({
@@ -451,7 +451,7 @@ describe('PRUEBA UNITARIA: controllerUsuario (JAJ Motos)', () => {
             expect(usuario.nombre).toBe('Juan');
             expect(usuario.edad).toBe(30);
             expect(usuario.rol).toBe('admin');
-            expect(usuario.password).toBe('Nueva123*'); // el modelo la encripta en el pre('save')
+            expect(usuario.password).toBe('Nueva123*');
             expect(mockUnlinkSync).not.toHaveBeenCalled();
             const respuesta = res.json.mock.calls[0][0];
             expect(respuesta.mensaje).toBe('Usuario actualizado');

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
-// 1. Simulamos Multer: uploadSingleImage ejecuta el callback sin exigir un archivo real
+// 1. Mock de Multer
 jest.unstable_mockModule('../src/middleware/upload.js', () => ({
     uploadSingleImage: jest.fn((req, res, callback) => callback(null)),
     uploadImage: jest.fn(),
     uploadProductImage: jest.fn(),
 }));
 
-// 2. Simulamos el modelo de Mongoose (soporta "new modelRepuestos()" y los métodos estáticos)
+// 2. Mock del modelo
 const mockSave = jest.fn();
 const mockModelRepuestos = jest.fn().mockImplementation((datos) => ({
     ...datos,
@@ -22,7 +22,7 @@ jest.unstable_mockModule('../src/models/modelRepuestos.js', () => ({
     default: mockModelRepuestos,
 }));
 
-// 3. Simulamos fs para no borrar imágenes reales del disco
+// 3. Mock de fs
 const mockExistsSync = jest.fn();
 const mockUnlinkSync = jest.fn();
 jest.unstable_mockModule('fs', () => ({
@@ -31,12 +31,12 @@ jest.unstable_mockModule('fs', () => ({
     unlinkSync: mockUnlinkSync,
 }));
 
-// 4. Importamos dinámicamente todo (después de los mocks)
+// 4. Importaciones dinámicas
 const { uploadSingleImage } = await import('../src/middleware/upload.js');
 const { default: modelRepuestos } = await import('../src/models/modelRepuestos.js');
 const { default: controllerRepuestos } = await import('../src/controllers/controllerRepuestos.js');
 
-// Respuesta falsa: algunos catch usan res.status(500).json(...), por eso status devuelve el mismo res
+// Respuesta falsa
 const crearRes = () => {
     const res = {};
     res.status = jest.fn().mockReturnValue(res);

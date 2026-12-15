@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import request from 'supertest';
 
-// 1. Simulamos el modelo de Mongoose (soporta "new modelVentas()" y métodos estáticos)
+// 1. Mock del modelo
 const mockSave = jest.fn();
 const mockModelVentas = jest.fn().mockImplementation((datos) => ({
     ...datos,
@@ -16,7 +16,7 @@ jest.unstable_mockModule('../src/models/modelVentas.js', () => ({
     default: mockModelVentas,
 }));
 
-// 2. Importamos dinámicamente el modelo, el servidor y el generador de tokens REAL
+// 2. Importaciones dinámicas
 const { default: modelVentas } = await import('../src/models/modelVentas.js');
 const { default: servidor } = await import('../src/server.js');
 const { generarToken } = await import('../src/token/generate.js');

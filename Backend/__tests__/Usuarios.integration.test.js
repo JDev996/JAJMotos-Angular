@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import request from 'supertest';
 
-// 1. Documento falso de Mongoose: tiene save() y toObject() como un usuario real
+// 1. Documento falso
 const crearDoc = (datos) => {
     const doc = { ...datos };
     doc.save = jest.fn(async () => doc);
@@ -12,7 +12,7 @@ const crearDoc = (datos) => {
     return doc;
 };
 
-// 2. Simulamos el modelo de usuarios
+// 2. Mock del modelo
 const mockModelUsuario = jest.fn().mockImplementation((datos) => crearDoc(datos));
 mockModelUsuario.find = jest.fn();
 mockModelUsuario.findOne = jest.fn();
@@ -23,13 +23,13 @@ jest.unstable_mockModule('../src/models/modelUsuario.js', () => ({
     default: mockModelUsuario,
 }));
 
-// 3. Simulamos nodemailer para no enviar correos de verdad
+// 3. Mock de nodemailer
 const mockSendMail = jest.fn();
 jest.unstable_mockModule('nodemailer', () => ({
     default: { createTransport: jest.fn(() => ({ sendMail: mockSendMail })) },
 }));
 
-// 4. Simulamos Multer (middleware de ruta y función con callback)
+// 4. Mock de Multer
 const mockUpload = jest.fn((req, res, next) => {
     req.body = req.body || {};
     req.file = { filename: 'foto_prueba.jpg', path: 'imagenes/foto_prueba.jpg' };
@@ -41,7 +41,7 @@ jest.unstable_mockModule('../src/middleware/upload.js', () => ({
     uploadProductImage: mockUpload,
 }));
 
-// 5. Importamos dinámicamente el modelo, el servidor y el generador de tokens REAL
+// 5. Importaciones dinámicas
 const { default: modelUsuario } = await import('../src/models/modelUsuario.js');
 const { default: servidor } = await import('../src/server.js');
 const { generarToken } = await import('../src/token/generate.js');

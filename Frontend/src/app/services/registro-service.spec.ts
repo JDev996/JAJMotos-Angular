@@ -18,10 +18,12 @@ describe('RegistroService', () => {
 
   afterEach(() => httpMock.verify());
 
+  // PRUEBA 1: Creación
   it('debería crearse el servicio', () => {
     expect(service).toBeTruthy();
   });
 
+  // PRUEBA 2: Registrar usuario (POST)
   it('debería registrar un usuario nuevo (POST)', () => {
     const nuevoUsuario: NuevoUsuario = {
       nombre: 'Ana',

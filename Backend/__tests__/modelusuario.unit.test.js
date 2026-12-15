@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
-// 1. Mock de bcryptjs antes de importar el modelo
+// 1. Mock de bcryptjs
 jest.unstable_mockModule('bcryptjs', () => ({
     default: {
         hash: jest.fn().mockResolvedValue('$2b$10$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12345'),
@@ -32,9 +32,9 @@ describe('PRUEBA UNITARIA: models/modelUsuario.js', () => {
         const error = user.validateSync();
 
         expect(error).toBeUndefined();
-        expect(user.nombre).toBe('Eduardo'); // trim
-        expect(user.correo).toBe('eduardo@test.com'); // lowercase
-        expect(user.rol).toBe('user'); // default
+        expect(user.nombre).toBe('Eduardo');
+        expect(user.correo).toBe('eduardo@test.com');
+        expect(user.rol).toBe('user');
     });
 
     test('debe aceptar directamente una contraseña que ya venga encriptada con bcrypt', () => {
@@ -58,8 +58,8 @@ describe('PRUEBA UNITARIA: models/modelUsuario.js', () => {
         const userInvalido = new Usuario({
             nombre: 'Test',
             edad: 20,
-            rol: 'superadmin', // fuera del enum
-            password: '123', // inválida
+            rol: 'superadmin',
+            password: '123',
         });
 
         const error = userInvalido.validateSync();
@@ -85,7 +85,6 @@ describe('PRUEBA UNITARIA: models/modelUsuario.js', () => {
             Foto: 'carlos.png',
         });
 
-        // Simulamos la escritura final en BD para ejecutar el hook real sin MongoDB
         await Usuario.schema.s.hooks.execPre ('save',user);   
 
         expect(bcrypt.hash).toHaveBeenCalledWith('Password1$', 10);
@@ -102,7 +101,6 @@ describe('PRUEBA UNITARIA: models/modelUsuario.js', () => {
             Foto: 'laura.png',
         });
 
-        // Simulamos que el documento ya existía y password no cambió
         jest.spyOn(user, 'isModified').mockReturnValue(false);
 await Usuario.schema.s.hooks.execPre ('save', user);
 
